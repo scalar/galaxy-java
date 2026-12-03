@@ -21,7 +21,7 @@ class GalaxyClientImpl(private val clientOptions: ClientOptions) : GalaxyClient 
         else
             clientOptions
                 .toBuilder()
-                .putHeader("User-Agent", "${javaClass.simpleName}/Java ${getPackageVersion()}")
+                .putHeader("User-Agent", "Galaxy/Java ${getPackageVersion()}")
                 .build()
 
     // Pass the original clientOptions so that this client sets its own User-Agent.

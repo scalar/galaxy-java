@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/scalar/galaxy-java/compare/v0.3.0...v0.3.1) (2026-12-03)
+
+
+### Chores
+
+* **api:** update generated SDK content ([671322a](https://github.com/scalar/galaxy-java/commit/671322a99c474aacdfd14b0c339b933cb7c6747f))
+
 ## [0.3.0](https://github.com/scalar/galaxy-java/compare/v0.2.0...v0.3.0) (2026-11-25)
 
 
