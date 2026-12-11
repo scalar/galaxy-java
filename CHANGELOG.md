@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.4.0](https://github.com/scalar/galaxy-java/compare/v0.3.0...v0.4.0) (2026-12-11)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** 2 breaking changes to the SDK surface.
+    - request-shape `post /celestial-bodies body|Satellite.orbit` — untyped in before, typed in the other (review: direction-dependent; read the hunk)
+    - response-shape `post /celestial-bodies→|Satellite.orbit` — untyped in before, typed in the other (review: direction-dependent; read the hunk)
+
+### Features
+
+* **api:** update SDK surface (4 changes) ([065d59c](https://github.com/scalar/galaxy-java/commit/065d59cbaefb0df63380d7eb2d13c466908e9c30))
+
+
+### Chores
+
+* **api:** update generated SDK content ([671322a](https://github.com/scalar/galaxy-java/commit/671322a99c474aacdfd14b0c339b933cb7c6747f))
+
 ## [0.3.0](https://github.com/scalar/galaxy-java/compare/v0.2.0...v0.3.0) (2026-11-25)
 
 
