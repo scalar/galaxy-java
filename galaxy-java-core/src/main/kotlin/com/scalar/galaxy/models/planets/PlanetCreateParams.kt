@@ -10,6 +10,8 @@ import com.scalar.galaxy.core.Enum
 import com.scalar.galaxy.core.ExcludeMissing
 import com.scalar.galaxy.core.JsonField
 import com.scalar.galaxy.core.JsonMissing
+import com.scalar.galaxy.core.JsonModel
+import com.scalar.galaxy.core.JsonModelBuilder
 import com.scalar.galaxy.core.JsonValue
 import com.scalar.galaxy.core.Params
 import com.scalar.galaxy.core.checkKnown
@@ -1488,8 +1490,8 @@ private constructor(
         private val mass: JsonField<Float>,
         private val radius: JsonField<Float>,
         private val temperature: JsonField<Temperature>,
-        private val additionalProperties: MutableMap<String, JsonValue>,
-    ) {
+        additionalProperties: MutableMap<String, JsonValue>,
+    ) : JsonModel(additionalProperties) {
 
         @JsonCreator
         private constructor(
@@ -1561,16 +1563,6 @@ private constructor(
         @ExcludeMissing
         fun _temperature(): JsonField<Temperature> = temperature
 
-        @JsonAnySetter
-        private fun putAdditionalProperty(key: String, value: JsonValue) {
-            additionalProperties.put(key, value)
-        }
-
-        @JsonAnyGetter
-        @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
-
         fun toBuilder() = Builder().from(this)
 
         companion object {
@@ -1580,13 +1572,12 @@ private constructor(
         }
 
         /** A builder for [PhysicalProperties]. */
-        class Builder internal constructor() {
+        class Builder internal constructor() : JsonModelBuilder<Builder>() {
 
             private var gravity: JsonField<Float> = JsonMissing.of()
             private var mass: JsonField<Float> = JsonMissing.of()
             private var radius: JsonField<Float> = JsonMissing.of()
             private var temperature: JsonField<Temperature> = JsonMissing.of()
-            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(physicalProperties: PhysicalProperties) = apply {
@@ -1646,24 +1637,22 @@ private constructor(
                 this.temperature = temperature
             }
 
-            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+            final override fun additionalProperties(
+                additionalProperties: Map<String, JsonValue>,
+            ): Builder = super.additionalProperties(additionalProperties)
 
-            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-                additionalProperties.put(key, value)
-            }
+            final override fun putAdditionalProperty(key: String, value: JsonValue): Builder =
+                super.putAdditionalProperty(key, value)
 
-            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+            final override fun putAllAdditionalProperties(
+                additionalProperties: Map<String, JsonValue>,
+            ): Builder = super.putAllAdditionalProperties(additionalProperties)
 
-            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+            final override fun removeAdditionalProperty(key: String): Builder =
+                super.removeAdditionalProperty(key)
 
-            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+            final override fun removeAllAdditionalProperties(keys: Set<String>): Builder =
+                super.removeAllAdditionalProperties(keys)
 
             /**
              * Returns an immutable instance of [PhysicalProperties].
@@ -1680,36 +1669,14 @@ private constructor(
                 )
         }
 
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types
-         * recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws GalaxyInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): PhysicalProperties = apply {
-            if (validated) {
-                return@apply
+        final override fun validate(): PhysicalProperties = apply {
+            validateOnce {
+                gravity()
+                mass()
+                radius()
+                temperature().ifPresent { it.validate() }
             }
-
-            gravity()
-            mass()
-            radius()
-            temperature().ifPresent { it.validate() }
-            validated = true
         }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: GalaxyInvalidDataException) {
-                false
-            }
 
         /**
          * Returns a score indicating how many valid values are contained in this object
@@ -1731,8 +1698,8 @@ private constructor(
             private val average: JsonField<Float>,
             private val max: JsonField<Float>,
             private val min: JsonField<Float>,
-            private val additionalProperties: MutableMap<String, JsonValue>,
-        ) {
+            additionalProperties: MutableMap<String, JsonValue>,
+        ) : JsonModel(additionalProperties) {
 
             @JsonCreator
             private constructor(
@@ -1788,16 +1755,6 @@ private constructor(
              */
             @JsonProperty("min") @ExcludeMissing fun _min(): JsonField<Float> = min
 
-            @JsonAnySetter
-            private fun putAdditionalProperty(key: String, value: JsonValue) {
-                additionalProperties.put(key, value)
-            }
-
-            @JsonAnyGetter
-            @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> =
-                Collections.unmodifiableMap(additionalProperties)
-
             fun toBuilder() = Builder().from(this)
 
             companion object {
@@ -1807,12 +1764,11 @@ private constructor(
             }
 
             /** A builder for [Temperature]. */
-            class Builder internal constructor() {
+            class Builder internal constructor() : JsonModelBuilder<Builder>() {
 
                 private var average: JsonField<Float> = JsonMissing.of()
                 private var max: JsonField<Float> = JsonMissing.of()
                 private var min: JsonField<Float> = JsonMissing.of()
-                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
                 internal fun from(temperature: Temperature) = apply {
@@ -1858,27 +1814,22 @@ private constructor(
                  */
                 fun min(min: JsonField<Float>) = apply { this.min = min }
 
-                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-                    this.additionalProperties.clear()
-                    putAllAdditionalProperties(additionalProperties)
-                }
+                final override fun additionalProperties(
+                    additionalProperties: Map<String, JsonValue>,
+                ): Builder = super.additionalProperties(additionalProperties)
 
-                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-                    additionalProperties.put(key, value)
-                }
+                final override fun putAdditionalProperty(key: String, value: JsonValue): Builder =
+                    super.putAdditionalProperty(key, value)
 
-                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-                    apply {
-                        this.additionalProperties.putAll(additionalProperties)
-                    }
+                final override fun putAllAdditionalProperties(
+                    additionalProperties: Map<String, JsonValue>,
+                ): Builder = super.putAllAdditionalProperties(additionalProperties)
 
-                fun removeAdditionalProperty(key: String) = apply {
-                    additionalProperties.remove(key)
-                }
+                final override fun removeAdditionalProperty(key: String): Builder =
+                    super.removeAdditionalProperty(key)
 
-                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-                    keys.forEach(::removeAdditionalProperty)
-                }
+                final override fun removeAllAdditionalProperties(keys: Set<String>): Builder =
+                    super.removeAllAdditionalProperties(keys)
 
                 /**
                  * Returns an immutable instance of [Temperature].
@@ -1889,36 +1840,13 @@ private constructor(
                     Temperature(average, max, min, additionalProperties.toMutableMap())
             }
 
-            private var validated: Boolean = false
-
-            /**
-             * Validates that the types of all values in this object match their expected types
-             * recursively.
-             *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
-             *
-             * @throws GalaxyInvalidDataException if any value type in this object doesn't match its
-             *   expected type.
-             */
-            fun validate(): Temperature = apply {
-                if (validated) {
-                    return@apply
+            final override fun validate(): Temperature = apply {
+                validateOnce {
+                    average()
+                    max()
+                    min()
                 }
-
-                average()
-                max()
-                min()
-                validated = true
             }
-
-            fun isValid(): Boolean =
-                try {
-                    validate()
-                    true
-                } catch (e: GalaxyInvalidDataException) {
-                    false
-                }
 
             /**
              * Returns a score indicating how many valid values are contained in this object
@@ -1932,46 +1860,17 @@ private constructor(
                     (if (max.asKnown().isPresent) 1 else 0) +
                     (if (min.asKnown().isPresent) 1 else 0)
 
-            override fun equals(other: Any?): Boolean {
-                if (this === other) {
-                    return true
-                }
-
-                return other is Temperature &&
-                    average == other.average &&
-                    max == other.max &&
-                    min == other.min &&
-                    additionalProperties == other.additionalProperties
-            }
-
-            private val hashCode: Int by lazy {
-                Objects.hash(average, max, min, additionalProperties)
-            }
-
-            override fun hashCode(): Int = hashCode
+            @JvmSynthetic
+            internal override fun jsonModelFields(unit: kotlin.Unit) =
+                arrayOf<Any?>(average, max, min, additionalProperties)
 
             override fun toString() =
                 "Temperature{average=$average, max=$max, min=$min, additionalProperties=$additionalProperties}"
         }
 
-        override fun equals(other: Any?): Boolean {
-            if (this === other) {
-                return true
-            }
-
-            return other is PhysicalProperties &&
-                gravity == other.gravity &&
-                mass == other.mass &&
-                radius == other.radius &&
-                temperature == other.temperature &&
-                additionalProperties == other.additionalProperties
-        }
-
-        private val hashCode: Int by lazy {
-            Objects.hash(gravity, mass, radius, temperature, additionalProperties)
-        }
-
-        override fun hashCode(): Int = hashCode
+        @JvmSynthetic
+        internal override fun jsonModelFields(unit: kotlin.Unit) =
+            arrayOf<Any?>(gravity, mass, radius, temperature, additionalProperties)
 
         override fun toString() =
             "PhysicalProperties{gravity=$gravity, mass=$mass, radius=$radius, temperature=$temperature, additionalProperties=$additionalProperties}"
@@ -1984,8 +1883,8 @@ private constructor(
     private constructor(
         private val compound: JsonField<String>,
         private val percentage: JsonField<Float>,
-        private val additionalProperties: MutableMap<String, JsonValue>,
-    ) {
+        additionalProperties: MutableMap<String, JsonValue>,
+    ) : JsonModel(additionalProperties) {
 
         @JsonCreator
         private constructor(
@@ -2023,16 +1922,6 @@ private constructor(
          */
         @JsonProperty("percentage") @ExcludeMissing fun _percentage(): JsonField<Float> = percentage
 
-        @JsonAnySetter
-        private fun putAdditionalProperty(key: String, value: JsonValue) {
-            additionalProperties.put(key, value)
-        }
-
-        @JsonAnyGetter
-        @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
-
         fun toBuilder() = Builder().from(this)
 
         companion object {
@@ -2042,11 +1931,10 @@ private constructor(
         }
 
         /** A builder for [Atmosphere]. */
-        class Builder internal constructor() {
+        class Builder internal constructor() : JsonModelBuilder<Builder>() {
 
             private var compound: JsonField<String> = JsonMissing.of()
             private var percentage: JsonField<Float> = JsonMissing.of()
-            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(atmosphere: Atmosphere) = apply {
@@ -2077,24 +1965,22 @@ private constructor(
              */
             fun percentage(percentage: JsonField<Float>) = apply { this.percentage = percentage }
 
-            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+            final override fun additionalProperties(
+                additionalProperties: Map<String, JsonValue>,
+            ): Builder = super.additionalProperties(additionalProperties)
 
-            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-                additionalProperties.put(key, value)
-            }
+            final override fun putAdditionalProperty(key: String, value: JsonValue): Builder =
+                super.putAdditionalProperty(key, value)
 
-            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+            final override fun putAllAdditionalProperties(
+                additionalProperties: Map<String, JsonValue>,
+            ): Builder = super.putAllAdditionalProperties(additionalProperties)
 
-            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+            final override fun removeAdditionalProperty(key: String): Builder =
+                super.removeAdditionalProperty(key)
 
-            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+            final override fun removeAllAdditionalProperties(keys: Set<String>): Builder =
+                super.removeAllAdditionalProperties(keys)
 
             /**
              * Returns an immutable instance of [Atmosphere].
@@ -2105,34 +1991,12 @@ private constructor(
                 Atmosphere(compound, percentage, additionalProperties.toMutableMap())
         }
 
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types
-         * recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws GalaxyInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Atmosphere = apply {
-            if (validated) {
-                return@apply
+        final override fun validate(): Atmosphere = apply {
+            validateOnce {
+                compound()
+                percentage()
             }
-
-            compound()
-            percentage()
-            validated = true
         }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: GalaxyInvalidDataException) {
-                false
-            }
 
         /**
          * Returns a score indicating how many valid values are contained in this object
@@ -2145,22 +2009,9 @@ private constructor(
             (if (compound.asKnown().isPresent) 1 else 0) +
                 (if (percentage.asKnown().isPresent) 1 else 0)
 
-        override fun equals(other: Any?): Boolean {
-            if (this === other) {
-                return true
-            }
-
-            return other is Atmosphere &&
-                compound == other.compound &&
-                percentage == other.percentage &&
-                additionalProperties == other.additionalProperties
-        }
-
-        private val hashCode: Int by lazy {
-            Objects.hash(compound, percentage, additionalProperties)
-        }
-
-        override fun hashCode(): Int = hashCode
+        @JvmSynthetic
+        internal override fun jsonModelFields(unit: kotlin.Unit) =
+            arrayOf<Any?>(compound, percentage, additionalProperties)
 
         override fun toString() =
             "Atmosphere{compound=$compound, percentage=$percentage, additionalProperties=$additionalProperties}"
